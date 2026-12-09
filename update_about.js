@@ -58,37 +58,37 @@ const DEFAULT_ABOUT = {
         title: "Our Core Values",
         subtitle: "The principles that guide every course we create and every student we teach.",
         items: [
-            { 
-                title: "Relevance", 
-                description: "Every module reflects actual industry needs and real-world pharmaceutical workflows.", 
-                icon: "Target", 
-                color: "blue" 
+            {
+                title: "Relevance",
+                description: "Every module reflects actual industry needs and real-world pharmaceutical workflows.",
+                icon: "Target",
+                color: "blue"
             },
-            { 
-                title: "Accessibility", 
-                description: "World-class training made accessible to every pharmacy and life science student.", 
-                icon: "Globe", 
-                color: "indigo" 
+            {
+                title: "Accessibility",
+                description: "World-class training made accessible to every pharmacy and life science student.",
+                icon: "Globe",
+                color: "indigo"
             },
-            { 
-                title: "Integrity", 
-                description: "We deliver honest, rigorous education with measurable outcomes.", 
-                icon: "Shield", 
-                color: "green" 
+            {
+                title: "Integrity",
+                description: "We deliver honest, rigorous education with measurable outcomes.",
+                icon: "Shield",
+                color: "green"
             },
-            { 
-                title: "Innovation", 
-                description: "Our curriculum continuously evolves with advancements in AI and pharmaceutical research.", 
-                icon: "Zap", 
-                color: "purple" 
+            {
+                title: "Innovation",
+                description: "Our curriculum continuously evolves with advancements in AI and pharmaceutical research.",
+                icon: "Zap",
+                color: "purple"
             }
         ]
     },
     team: {
         title: "Meet Our Experts",
-        subtitle: "The practitioners and researchers behind AiCure Academy's curriculum.",
+        subtitle: "The practitioners and researchers behindPharma AI Guru 's curriculum.",
         members: [
-            { name: "Santosh R Y", role: "Founder & CEO at AiCure Academy PVT LTD", bio: "Founder and Chief Executive Officer guiding the strategic direction and growth of AiCure Academy.", image: "https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg?auto=compress&cs=tinysrgb&w=400" },
+            { name: "Santosh R Y", role: "Founder & CEO atPharma AI Guru  PVT LTD", bio: "Founder and Chief Executive Officer guiding the strategic direction and growth ofPharma AI Guru .", image: "https://images.pexels.com/photos/2379004/pexels-photo-2379004.jpeg?auto=compress&cs=tinysrgb&w=400" },
             { name: "Prasad Y L", role: "Principal Trainer — 25+ years in Pharma & Life Sciences", bio: "Leading training initiatives with over 25 years of extensive industry experience in pharmaceuticals and life sciences.", image: "https://images.pexels.com/photos/1516680/pexels-photo-1516680.jpeg?auto=compress&cs=tinysrgb&w=400" },
             { name: "Dr. Ayushi Gade", role: "Head · Business Development — PhD in Pharmaceutical Chemistry", bio: "Driving business strategy and academic partnerships, bringing deep scientific expertise with a PhD in Pharmaceutical Chemistry.", image: "https://images.pexels.com/photos/1181690/pexels-photo-1181690.jpeg?auto=compress&cs=tinysrgb&w=400" },
             { name: "Akshay Hemant", role: "Business Development Manager — M.Tech Biotechnology", bio: "Managing business expansion and student outreach, combining technical biotech insights with market strategy.", image: "https://images.pexels.com/photos/220453/pexels-photo-220453.jpeg?auto=compress&cs=tinysrgb&w=400" }

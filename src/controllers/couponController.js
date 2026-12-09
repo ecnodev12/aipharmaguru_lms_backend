@@ -1,5 +1,6 @@
 const admin = require('../config/firebase');
 const db = admin.firestore();
+const emailService = require('../services/emailService');
 
 /**
  * Create a new coupon
@@ -11,19 +12,28 @@ const db = admin.firestore();
  */
 const createCoupon = async (req, res) => {
   try {
-    const { code, type, value, expiryDate, maxUses, allowedCourses } = req.body;
+    const { code, type, value, expiryDate, maxUses, allowedCourses, partnerId, partnerName, partnerEmail } = req.body;
 
     // Basic validation
-    if (!code || !type || !value) {
+    if (!code || !type || value === undefined || value === null || value === '') {
       return res.status(400).json({ error: 'Missing required code, type, or value' });
     }
 
-    if (type === 'percentage' && (Number(value) < 0 || Number(value) > 100)) {
+    if (!['percentage', 'fixed'].includes(type)) {
+      return res.status(400).json({ error: 'Invalid discount type. Must be percentage or fixed' });
+    }
+
+    const numVal = Number(value);
+    if (isNaN(numVal) || numVal < 0) {
+      return res.status(400).json({ error: 'Discount value must be a valid non-negative number' });
+    }
+
+    if (type === 'percentage' && numVal > 100) {
       return res.status(400).json({ error: 'Percentage discount value must be between 0% and 100%' });
     }
 
     // Standardize to Uppercase
-    const upperCode = code.toUpperCase();
+    const upperCode = code.trim().toUpperCase();
 
     const couponRef = db.collection('coupons').doc(upperCode);
     const doc = await couponRef.get();
@@ -32,19 +42,76 @@ const createCoupon = async (req, res) => {
       return res.status(400).json({ error: 'Coupon code already exists' });
     }
 
+    // Resolve partner details if partnerId is provided
+    let resolvedPartnerName = partnerName || null;
+    let resolvedPartnerEmail = partnerEmail || null;
+    let resolvedOrgName = partnerName || 'Partner';
+
+    if (partnerId) {
+      const partnerSnap = await db.collection('partners').doc(partnerId).get();
+      if (partnerSnap.exists) {
+        const pData = partnerSnap.data();
+        resolvedPartnerName = pData.fullName || resolvedPartnerName;
+        resolvedPartnerEmail = pData.email || resolvedPartnerEmail;
+        resolvedOrgName = pData.organizationName || resolvedPartnerName || 'Partner';
+      }
+    }
+
     await couponRef.set({
       code: upperCode,
       type,
-      value: Number(value),
+      value: numVal,
       expiryDate: expiryDate ? new Date(expiryDate) : null,
       maxUses: maxUses ? Number(maxUses) : null,
       usedCount: 0,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
       isActive: true,
       allowedCourses: Array.isArray(allowedCourses) ? allowedCourses : null,
+      partnerId: partnerId || null,
+      partnerName: resolvedPartnerName,
+      partnerEmail: resolvedPartnerEmail,
     });
 
-    res.status(201).json({ message: 'Coupon created successfully' });
+    // Notify partner via email non-blocking when a partner coupon is created
+    if (resolvedPartnerEmail) {
+      setImmediate(async () => {
+        try {
+          let coursesLabel = 'All Published Courses';
+          if (Array.isArray(allowedCourses) && allowedCourses.length > 0) {
+            const titles = [];
+            for (const cId of allowedCourses.slice(0, 10)) {
+              const cDoc = await db.collection('courses').doc(cId).get();
+              titles.push(cDoc.exists ? (cDoc.data().title || cId) : cId);
+            }
+            coursesLabel = titles.join(', ') + (allowedCourses.length > 10 ? ` (+${allowedCourses.length - 10} more)` : '');
+          }
+
+          const discountLabel = type === 'percentage' ? `${numVal}% OFF` : `₹${numVal} OFF`;
+          const maxUsesLabel = maxUses ? `${maxUses} redemptions` : 'Unlimited';
+          const expiryLabel = expiryDate ? new Date(expiryDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'No Expiry';
+
+          await emailService.sendEmail(
+            resolvedPartnerEmail,
+            `New Partner Coupon Assigned: ${upperCode} (${discountLabel})`,
+            'partner_coupon_created',
+            {
+              partnerName: resolvedPartnerName || 'Partner',
+              organizationName: resolvedOrgName,
+              couponCode: upperCode,
+              discountLabel,
+              maxUsesLabel,
+              expiryLabel,
+              coursesLabel,
+              portalUrl: 'https://pharmaaiguru.com/partner/dashboard'
+            }
+          );
+        } catch (mailErr) {
+          console.error(`[couponController] Failed to send partner coupon email for ${upperCode}:`, mailErr.message);
+        }
+      });
+    }
+
+    res.status(201).json({ message: 'Coupon created successfully', code: upperCode });
   } catch (error) {
     console.error('Error creating coupon:', error);
     res.status(500).json({ error: 'Internal Server Error' });
@@ -77,6 +144,14 @@ const validateCoupon = async (req, res) => {
     // Check if active
     if (!coupon.isActive) {
       return res.status(400).json({ valid: false, message: 'Coupon is inactive' });
+    }
+
+    // Check if linked partner is suspended
+    if (coupon.partnerId) {
+      const partnerDoc = await db.collection('partners').doc(coupon.partnerId).get();
+      if (partnerDoc.exists && partnerDoc.data().status === 'suspended') {
+        return res.status(400).json({ valid: false, message: 'This partner coupon is currently inactive' });
+      }
     }
 
     // Check expiry safely (handles Firestore Timestamp, Date object, or ISO string)
@@ -113,6 +188,8 @@ const validateCoupon = async (req, res) => {
     res.status(200).json({
       valid: true,
       message: 'Coupon is valid',
+      code: coupon.code || searchCode,
+      partnerId: coupon.partnerId || null,
       discount: {
         type: coupon.type,
         value: coupon.value,
@@ -145,7 +222,7 @@ const getAllCoupons = async (req, res) => {
 const updateCoupon = async (req, res) => {
   try {
     const { code } = req.params;
-    const { type, value, expiryDate, maxUses, isActive, allowedCourses } = req.body;
+    const { type, value, expiryDate, maxUses, isActive, allowedCourses, partnerId, partnerName, partnerEmail } = req.body;
 
     const couponRef = db.collection('coupons').doc(code);
     const doc = await couponRef.get();
@@ -168,6 +245,9 @@ const updateCoupon = async (req, res) => {
     if (maxUses !== undefined) updates.maxUses = maxUses ? Number(maxUses) : null;
     if (isActive !== undefined) updates.isActive = isActive;
     if (allowedCourses !== undefined) updates.allowedCourses = Array.isArray(allowedCourses) ? allowedCourses : null;
+    if (partnerId !== undefined) updates.partnerId = partnerId || null;
+    if (partnerName !== undefined) updates.partnerName = partnerName || null;
+    if (partnerEmail !== undefined) updates.partnerEmail = partnerEmail || null;
 
     await couponRef.update(updates);
 

@@ -458,7 +458,7 @@ const initializeListeners = async () => {
                         const students = await getEnrolledStudents(courseId);
 
                         // Find origin URL for course details page
-                        const originUrl = 'https://aipharmaguru-4c3a9.web.app';
+                        const originUrl = 'https://pharmaaiguru.com';
                         const courseUrl = `${originUrl}/#/course/${courseId}/learn`;
 
                         // Send Quiz Assigned Emails
@@ -709,7 +709,7 @@ const initializeListeners = async () => {
                             const trainerName = instructorData.fullName || 'Instructor';
 
                             if (trainerEmail) {
-                                const originUrl = 'https://aipharmaguru-4c3a9.web.app';
+                                const originUrl = 'https://pharmaaiguru.com';
                                 const qaUrl = `${originUrl}/#/course/${courseId}/learn?tab=qa`;
 
                                 await emailService.sendEmail(trainerEmail, `New Q&A Question in ${courseData.title}`, 'trainer_qa_question', {
@@ -837,7 +837,7 @@ const initializeListeners = async () => {
 
                         const emailList = Array.from(recipientEmails);
                         if (emailList.length > 0) {
-                            const originUrl = 'https://aipharmaguru-4c3a9.web.app';
+                            const originUrl = 'https://pharmaaiguru.com';
                             const ticketUrl = `${originUrl}/#/instructor-dashboard?tab=support`;
 
                             for (const email of emailList) {
@@ -910,6 +910,54 @@ const initializeListeners = async () => {
 
                 } catch (err) {
                     console.error('[dbListenerService] Error handling support ticket notification:', err);
+                }
+            }
+        });
+    });
+
+    // 12. Bulk Enrollments Listener (Auto-dispatches free course enrollment email if not yet sent)
+    db.collection('bulk_enrollments').onSnapshot(snapshot => {
+        snapshot.docChanges().forEach(async change => {
+            if (change.type === 'added') {
+                const doc = change.doc;
+                const data = doc.data();
+
+                // Skip if email was already marked sent or dispatched
+                if (data.emailSent || data.emailDispatched) return;
+
+                // Check timestamp safeguard
+                const enrolledAt = data.enrolledAt?.toDate ? data.enrolledAt.toDate() : new Date(data.enrolledAt || 0);
+                if (enrolledAt < new Date(serviceStartupTime.getTime() - gracePeriodMs)) {
+                    return;
+                }
+
+                const studentEmail = data.studentEmail?.trim().toLowerCase();
+                if (!studentEmail || !studentEmail.includes('@')) return;
+
+                console.log(`[dbListenerService] Detected new bulk enrollment record: ${doc.id} for ${studentEmail}`);
+
+                try {
+                    const bulkEnrollmentService = require('./bulkEnrollmentService');
+                    bulkEnrollmentService.queueBulkEnrollmentEmails({
+                        courseId: data.courseId,
+                        courseTitle: data.courseTitle,
+                        instructorName: data.instructorName,
+                        collegeName: data.collegeName,
+                        enrolledBy: data.enrolledBy,
+                        students: [{
+                            name: data.studentName || 'Student',
+                            email: studentEmail,
+                            collegeName: data.collegeName
+                        }]
+                    });
+
+                    // Mark as dispatched to avoid duplicate triggers
+                    await doc.ref.update({
+                        emailDispatched: true,
+                        dispatchedAt: admin.firestore.FieldValue ? admin.firestore.FieldValue.serverTimestamp() : new Date()
+                    });
+                } catch (err) {
+                    console.error('[dbListenerService] Error dispatching bulk enrollment email:', err);
                 }
             }
         });

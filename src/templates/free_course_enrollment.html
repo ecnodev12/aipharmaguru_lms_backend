@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Enrollment Confirmation</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #F4F6F5;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background-color: #ffffff;
+            border-radius: 16px;
+            padding: 36px 32px;
+            box-shadow: 0 10px 25px -5px rgba(7, 63, 58, 0.08);
+            border-top: 6px solid #059669;
+        }
+
+        .badge {
+            display: inline-block;
+            background-color: #ECFDF5;
+            color: #065F46;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            margin-bottom: 16px;
+        }
+
+        h2 {
+            color: #073F3A;
+            font-size: 24px;
+            font-weight: 800;
+            margin-top: 0;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .intro {
+            color: #4B5563;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .details-box {
+            background-color: #F8FAF9;
+            border: 1px solid #E5E7EB;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 24px 0;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            border-bottom: 1px dashed #E2E8F0;
+            padding-bottom: 10px;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .detail-label {
+            color: #64748B;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .detail-value {
+            color: #0F172A;
+            font-weight: 700;
+            font-size: 14px;
+            text-align: right;
+            max-width: 65%;
+        }
+
+        .highlight-value {
+            color: #059669;
+            font-weight: 800;
+        }
+
+        .instruction-box {
+            background-color: #F0FDF4;
+            border-left: 4px solid #10B981;
+            padding: 14px 16px;
+            border-radius: 8px;
+            margin: 24px 0;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #14532D;
+        }
+
+        .cta-container {
+            text-align: center;
+            margin: 32px 0 20px;
+        }
+
+        .cta-button {
+            background-color: #073F3A;
+            color: #ffffff !important;
+            padding: 14px 32px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 15px;
+            display: inline-block;
+            box-shadow: 0 4px 12px rgba(7, 63, 58, 0.25);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #94A3B8;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .footer a {
+            color: #059669;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="logo">
+            <img src="https://aipharmaguru.web.app/assets/PharmaAIGuru.png" alt="Pharma AI Guru" style="height: 52px; max-width: 100%; object-fit: contain;" />
+        </div>
+        <div class="card">
+            <div style="text-align: center;">
+                <span class="badge">Complimentary Access Granted</span>
+            </div>
+            <h2>You're Enrolled in {{courseTitle}}! 🎉</h2>
+            <p class="intro">
+                Hello <strong>{{studentName}}</strong>,<br>
+                Great news! You have been granted complimentary full access to <strong>{{courseTitle}}</strong> on Pharma AI Guru.
+            </p>
+
+            <div class="details-box">
+                <div class="detail-row">
+                    <span class="detail-label">Course</span>
+                    <span class="detail-value">{{courseTitle}}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Instructor</span>
+                    <span class="detail-value">{{instructorName}}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Institution / College</span>
+                    <span class="detail-value">{{collegeName}}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Enrollment Status</span>
+                    <span class="detail-value highlight-value">Full Access Granted (Free)</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Enrolled On</span>
+                    <span class="detail-value">{{enrollmentDate}}</span>
+                </div>
+            </div>
+
+            <div class="instruction-box">
+                <strong>How to access your course:</strong><br>
+                • <strong>Existing Student:</strong> Simply log in using your registered email (<code>{{studentEmail}}</code>) to find this course in your <strong>My Courses</strong> dashboard.<br>
+                • <strong>New Student:</strong> Sign up with <code>{{studentEmail}}</code> to automatically activate and start learning immediately.
+            </div>
+
+            <div class="cta-container">
+                <a href="{{courseUrl}}" class="cta-button">Access Your Course Now &rarr;</a>
+            </div>
+
+            <p style="text-align: center; font-size: 13px; color: #64748B; margin-top: 20px;">
+                Direct URL: <a href="{{courseUrl}}" style="color: #073F3A;">{{courseUrl}}</a>
+            </p>
+        </div>
+        <div class="footer">
+            <p>
+                Have questions or need assistance? Reply to this email or reach us at <a href="mailto:info@pharmaaiguru.com">info@pharmaaiguru.com</a>.<br>
+                &copy; 2026 Pharma AI Guru. All rights reserved.
+            </p>
+        </div>
+    </div>
+</body>
+
+</html>

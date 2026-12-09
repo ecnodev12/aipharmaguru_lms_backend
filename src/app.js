@@ -31,6 +31,12 @@ app.use((req, res, next) => {
 // Robust CORS Configuration
 const allowedOrigins = [
   "http://localhost:5173",
+  "https://aipharmaguru.web.app",
+  "https://aipharmaguru.firebaseapp.com",
+  "https://aipharmaguru.com",
+  "https://www.aipharmaguru.com",
+  "https://pharmaaiguru.com",
+  "https://www.pharmaaiguru.com",
   "https://aipharmaguru-4c3a9.web.app",
   "https://aipharmaguru-4c3a9.firebaseapp.com",
   "https://aipharmaguru--aipharmaguru.asia-southeast1.hosted.app",

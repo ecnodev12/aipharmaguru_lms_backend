@@ -7,19 +7,29 @@ const admin = require('../config/firebase');
 
 // const db = admin.firestore(); // Moved inside routes to prevent startup crash if init fails
 
+// 0. SMTP Status / Diagnostics (Safe, no secrets exposed)
+router.get('/status', async (req, res) => {
+    try {
+        const status = await emailService.verifyTransporter();
+        return res.status(status.ok ? 200 : 500).json(status);
+    } catch (error) {
+        return res.status(500).json({ ok: false, error: error.message });
+    }
+});
+
 // Email sending endpoints
 // Generic send (optional, keeping for flexibility)
 router.post('/send', async (req, res) => {
-  try {
-    const { to, subject, template, data } = req.body;
-    if (!to || !subject || !template || !data) {
-      return res.status(400).json({ error: 'Missing required fields' });
+    try {
+        const { to, subject, template, data } = req.body;
+        if (!to || !subject || !template || !data) {
+            return res.status(400).json({ error: 'Missing required fields' });
+        }
+        await emailService.sendEmail(to, subject, template, data);
+        res.status(200).json({ message: 'Email sent successfully' });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
     }
-    await emailService.sendEmail(to, subject, template, data);
-    res.status(200).json({ message: 'Email sent successfully' });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
 });
 
 // Specific Endpoints for Better Frontend Integration
@@ -29,8 +39,8 @@ router.post('/signup-welcome', async (req, res) => {
     try {
         const { to, name } = req.body;
         if (!to || !name) return res.status(400).json({ error: 'Missing to or name' });
-        
-        await emailService.sendEmail(to, 'Welcome to aiCure Academy!', 'signup_welcome', { name });
+
+        await emailService.sendEmail(to, 'Welcome toPharma AI Guru !', 'signup_welcome', { name });
         res.status(200).json({ message: 'Welcome email sent' });
     } catch (error) {
         res.status(500).json({ error: error.message });
@@ -46,7 +56,7 @@ router.post('/payment-success', async (req, res) => {
         const courseTitle = item || courseName || 'Course';
 
         // 1. Send confirmation email to the student
-        await emailService.sendEmail(to, 'Payment Successful', 'payment_success', { 
+        await emailService.sendEmail(to, 'Payment Successful', 'payment_success', {
             name,
             transactionId: transactionId || 'N/A',
             amount,
@@ -93,8 +103,8 @@ router.post('/payment-failed', async (req, res) => {
         const { to, name, reason, amount } = req.body;
         if (!to) return res.status(400).json({ error: 'Missing recipient' });
 
-        await emailService.sendEmail(to, 'Payment Failed', 'payment_failed', { 
-            name, reason, amount 
+        await emailService.sendEmail(to, 'Payment Failed', 'payment_failed', {
+            name, reason, amount
         });
         res.status(200).json({ message: 'Payment failed email sent' });
     } catch (error) {
@@ -162,13 +172,13 @@ router.post('/admin/course-review-request', async (req, res) => {
         const { to, courseName, category, instructorName, price, reviewLink } = req.body;
         // 'to' is the Admin email
         await emailService.sendEmail(to, 'New Course Submission for Review', 'admin_course_review_request', {
-             courseName, category: category || 'General', instructorName, price, reviewLink
+            courseName, category: category || 'General', instructorName, price, reviewLink
         });
         // Note: The previous code read the file manually, but didn't actually use the 'html' variable in the sendEmail call correctly if it was using the template service. 
         // The service takes a template name and data. 
         // If we want to send raw HTML, we might need a different method or just pass current implementation.
         // Assuming 'admin_course_review_request' template exists and takes these vars.
-        
+
         res.status(200).json({ message: 'Admin review request sent' });
     } catch (error) {
         console.error('Error sending admin review request:', error);
@@ -182,10 +192,10 @@ router.post('/login-alert', async (req, res) => {
         const { to, name, device, browser, date } = req.body;
         if (!to || !name) return res.status(400).json({ error: 'Missing recipient or user details' });
 
-        await emailService.sendEmail(to, 'Security Alert: New Sign-in Detected', 'login_alert', { 
-            name, 
-            device: device || 'Unknown Device', 
-            browser: browser || 'Unknown Browser', 
+        await emailService.sendEmail(to, 'Security Alert: New Sign-in Detected', 'login_alert', {
+            name,
+            device: device || 'Unknown Device',
+            browser: browser || 'Unknown Browser',
             date: date || new Date().toLocaleString()
         });
         res.status(200).json({ message: 'Login alert email sent' });
@@ -199,7 +209,7 @@ router.post('/admin/send-custom', async (req, res) => {
     try {
         const { to, subject, htmlContent, recipientType, scheduledAt } = req.body;
         // recipientType: 'specific', 'all-students', 'all-instructors', 'list'
-        
+
         // Basic validation
         if (!subject || !htmlContent) {
             return res.status(400).json({ error: 'Missing subject or content' });
@@ -208,12 +218,12 @@ router.post('/admin/send-custom', async (req, res) => {
             return res.status(400).json({ error: 'Missing recipient email for specific type' });
         }
         if (recipientType === 'list' && (!to || !to.length)) {
-             return res.status(400).json({ error: 'Missing recipient list' });
+            return res.status(400).json({ error: 'Missing recipient list' });
         }
 
         // Check if Scheduler - REMOVED
         if (scheduledAt) {
-             return res.status(400).json({ error: 'Scheduling emails is no longer supported.' });
+            return res.status(400).json({ error: 'Scheduling emails is no longer supported.' });
         }
 
         let recipients = [];
@@ -224,7 +234,7 @@ router.post('/admin/send-custom', async (req, res) => {
             const role = recipientType === 'all-students' ? 'student' : 'instructor';
             const rosterRef = db.collection('role_rosters').doc(role);
             const rosterDoc = await rosterRef.get();
-            
+
             if (rosterDoc.exists) {
                 console.log(`Using optimized Role Roster for ${role} (Email).`);
                 const rosterData = rosterDoc.data();
@@ -236,7 +246,7 @@ router.post('/admin/send-custom', async (req, res) => {
                 // Fallback: Query users
                 const usersSnap = await db.collection('users').where('role', '==', role).get();
                 const rosterUsers = [];
-                
+
                 usersSnap.forEach(doc => {
                     const userData = doc.data();
                     const userObj = {
@@ -258,8 +268,8 @@ router.post('/admin/send-custom', async (req, res) => {
                 console.log(`Created Role Roster for ${role} with ${rosterUsers.length} users.`);
             }
         } else if (recipientType === 'list') {
-             const list = Array.isArray(to) ? to : to.split(',');
-             recipients = list.map(email => ({ email: email.trim(), name: 'User' }));
+            const list = Array.isArray(to) ? to : to.split(',');
+            recipients = list.map(email => ({ email: email.trim(), name: 'User' }));
         } else {
             // Specific
             recipients = [{ email: to, name: 'User' }];
@@ -272,30 +282,30 @@ router.post('/admin/send-custom', async (req, res) => {
             // Personalize
             let personalizedHtml = htmlContent;
             if (recipient.name) {
-                 personalizedHtml = personalizedHtml.replace(/{{name}}/g, recipient.name);
+                personalizedHtml = personalizedHtml.replace(/{{name}}/g, recipient.name);
             }
             personalizedHtml = personalizedHtml.replace(/{{email}}/g, recipient.email);
-            
+
             try {
-                 await emailService.sendEmail(recipient.email, subject, 'custom_email', { content: personalizedHtml });
-                 successCount++;
+                await emailService.sendEmail(recipient.email, subject, 'custom_email', { content: personalizedHtml });
+                successCount++;
             } catch (err) {
                 console.error(`Failed to send to ${recipient.email}`, err);
                 failCount++;
             }
         }
-        
+
         res.status(200).json({ message: `Emails processed. Success: ${successCount}, Failed: ${failCount}` });
     } catch (error) {
         console.error('Error sending custom email:', error);
-        
+
         // Force CORS for debugging
         const origin = req.headers.origin;
         if (origin) {
             res.header("Access-Control-Allow-Origin", origin);
             res.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
         }
-        
+
         res.status(500).json({ error: error.message, stack: error.stack });
     }
 });
@@ -366,18 +376,18 @@ router.post('/notify-syllabus-update', async (req, res) => {
 
         const quizSectionStyle = newQuizzes && newQuizzes.length > 0 ? 'display: block;' : 'display: none;';
         const assignmentSectionStyle = newAssignments && newAssignments.length > 0 ? 'display: block;' : 'display: none;';
-        
+
         let quizList = '';
         if (newQuizzes && newQuizzes.length > 0) {
             quizList = newQuizzes.map(q => `<li>${q}</li>`).join('');
         }
-        
+
         let assignmentList = '';
         if (newAssignments && newAssignments.length > 0) {
             assignmentList = newAssignments.map(a => `<li>${a}</li>`).join('');
         }
 
-        const origin = req.headers.referer || 'https://aipharmaguru-4c3a9.web.app';
+        const origin = req.headers.referer || 'https://pharmaaiguru.com';
         const courseUrl = `${origin.split('/#/')[0]}/#/course/${courseId}/learn`;
 
         for (const student of students) {
@@ -415,6 +425,32 @@ router.post('/course-completed', async (req, res) => {
         res.status(200).json({ message: 'Course completion email sent successfully' });
     } catch (error) {
         res.status(500).json({ error: error.message });
+    }
+});
+
+// 12. Bulk Free Course Enrollment Notification (Background Job)
+router.post('/bulk-enrollment-notify', (req, res) => {
+    try {
+        const { courseId, courseTitle, instructorName, collegeName, enrolledBy, students } = req.body;
+        if (!students || !Array.isArray(students) || students.length === 0) {
+            return res.status(400).json({ error: 'Missing or invalid students list' });
+        }
+
+        const bulkEnrollmentService = require('../services/bulkEnrollmentService');
+        const queueResult = bulkEnrollmentService.queueBulkEnrollmentEmails({
+            courseId,
+            courseTitle,
+            instructorName,
+            collegeName,
+            enrolledBy,
+            students
+        });
+
+        // Respond immediately with HTTP 200 so UI is never blocked
+        return res.status(200).json(queueResult);
+    } catch (error) {
+        console.error('Error queuing bulk enrollment emails:', error);
+        return res.status(500).json({ error: error.message });
     }
 });
 

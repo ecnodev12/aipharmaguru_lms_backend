@@ -51,7 +51,7 @@ const sendBatchStartingTomorrowEmails = async () => {
                         const studentName = studentData.fullName || 'Student';
 
                         if (studentEmail) {
-                            const originUrl = 'https://aipharmaguru-4c3a9.web.app';
+                            const originUrl = 'https://pharmaaiguru.com';
                             const courseUrl = `${originUrl}/#/course/${courseId}/learn`;
 
                             try {

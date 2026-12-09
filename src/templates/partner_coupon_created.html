@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Partner Coupon Assigned</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #FAFAF5;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .logo {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 20px;
+            padding: 36px 32px;
+            box-shadow: 0 10px 25px -5px rgba(7, 63, 58, 0.08);
+            border-top: 6px solid #073F3A;
+        }
+        .badge {
+            display: inline-block;
+            background-color: #E8F7EA;
+            color: #073F3A;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            margin-bottom: 14px;
+        }
+        h2 {
+            color: #082F2B;
+            font-size: 24px;
+            font-weight: 800;
+            margin: 0 0 12px 0;
+            text-align: center;
+        }
+        p {
+            color: #4B5563;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+        .coupon-banner {
+            background-color: #E8F7EA;
+            border: 2px dashed #073F3A;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            margin: 22px 0;
+        }
+        .coupon-code {
+            font-size: 26px;
+            font-weight: 900;
+            color: #082F2B;
+            letter-spacing: 2px;
+            margin: 0;
+        }
+        .coupon-discount {
+            font-size: 14px;
+            font-weight: 700;
+            color: #073F3A;
+            margin-top: 6px;
+        }
+        .details-box {
+            background-color: #FAFAF5;
+            border: 1px solid #E5E7EB;
+            border-radius: 14px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            border-bottom: 1px dashed #E2E8F0;
+            padding-bottom: 10px;
+        }
+        .detail-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+        .detail-label {
+            color: #65736F;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .detail-value {
+            color: #082F2B;
+            font-weight: 700;
+            font-size: 14px;
+            text-align: right;
+            max-width: 65%;
+        }
+        .cta-container {
+            text-align: center;
+            margin: 28px 0 10px;
+        }
+        .cta-button {
+            background-color: #073F3A;
+            color: #ffffff !important;
+            padding: 14px 32px;
+            border-radius: 14px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 15px;
+            display: inline-block;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 28px;
+            color: #94A3B8;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="logo">
+            <img src="https://aipharmaguru.web.app/assets/PharmaAIGuru.png" alt="Pharma AI Guru" style="height: 52px; max-width: 100%; object-fit: contain;" />
+        </div>
+        <div class="card">
+            <div style="text-align: center;">
+                <span class="badge">New Partner Coupon Assigned</span>
+            </div>
+            <h2>New Coupon Code Created for You!</h2>
+            <p style="text-align: center;">
+                Hello <strong>{{partnerName}}</strong>, a new discount coupon has been created and linked to your partner account (<strong>{{organizationName}}</strong>). Share this code with your students!
+            </p>
+
+            <div class="coupon-banner">
+                <p class="coupon-code">{{couponCode}}</p>
+                <div class="coupon-discount">{{discountLabel}}</div>
+            </div>
+
+            <div class="details-box">
+                <div class="detail-row">
+                    <span class="detail-label">Discount</span>
+                    <span class="detail-value">{{discountLabel}}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Max Uses</span>
+                    <span class="detail-value">{{maxUsesLabel}}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Expiry Date</span>
+                    <span class="detail-value">{{expiryLabel}}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Applicable Courses</span>
+                    <span class="detail-value">{{coursesLabel}}</span>
+                </div>
+            </div>
+
+            <div class="cta-container">
+                <a href="{{portalUrl}}" class="cta-button">View in Partner Portal &rarr;</a>
+            </div>
+        </div>
+        <div class="footer">
+            <p>
+                You can track redemptions, enrolled students, and revenue anytime in your Partner Portal.<br>
+                &copy; 2026 Pharma AI Guru. All rights reserved.
+            </p>
+        </div>
+    </div>
+</body>
+
+</html>
