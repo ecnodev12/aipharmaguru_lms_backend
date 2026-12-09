@@ -8,33 +8,33 @@ const path = require('path');
 let transporter;
 
 try {
-  if (config.email.service && config.email.service !== 'smtp') {
-    // Use service (e.g., 'gmail')
-    console.log(`Initializing Email Transporter with service: ${config.email.service}`);
-    transporter = nodemailer.createTransport({
-      service: config.email.service,
-      auth: {
-        user: config.email.user,
-        pass: config.email.pass,
-      },
-    });
-  } else {
-    // Use SMTP host/port
-    console.log('Initializing Email Transporter with SMTP');
-    transporter = nodemailer.createTransport({
-      host: config.email.host,
-      port: config.email.port,
-      secure: config.email.secure,
-      auth: {
-        user: config.email.user,
-        pass: config.email.pass,
-      },
-    });
-  }
+    if (config.email.service && config.email.service !== 'smtp') {
+      // Use service (e.g., 'gmail')
+      console.log(`Initializing Email Transporter with service: ${config.email.service}`);
+      transporter = nodemailer.createTransport({
+        service: config.email.service,
+        auth: {
+          user: config.email.user,
+          pass: config.email.pass,
+        },
+      });
+    } else {
+      // Use SMTP host/port
+      console.log('Initializing Email Transporter with SMTP');
+      transporter = nodemailer.createTransport({
+        host: config.email.host,
+        port: config.email.port,
+        secure: config.email.secure, 
+        auth: {
+          user: config.email.user,
+          pass: config.email.pass,
+        },
+      });
+    }
 } catch (error) {
-  console.error('CRITICAL: Email Transporter Initialization Failed:', error);
-  // Continue without email
-  transporter = null;
+    console.error('CRITICAL: Email Transporter Initialization Failed:', error);
+    // Continue without email
+    transporter = null;
 }
 
 /**
@@ -47,7 +47,7 @@ try {
 const sendEmail = async (to, subject, templateName, data) => {
   try {
     const templatePath = path.join(__dirname, '../templates', `${templateName}.html`);
-
+    
     if (!fs.existsSync(templatePath)) {
       throw new Error(`Template ${templateName} not found`);
     }
@@ -99,7 +99,7 @@ const sendEmail = async (to, subject, templateName, data) => {
     console.error('Error in sendEmail service:', error);
     // Don't throw for dev environment to avoid breaking flow
     if ((config.env || process.env.NODE_ENV) === 'development') {
-      return { messageId: 'mock-error-id' };
+        return { messageId: 'mock-error-id' };
     }
     throw error;
   }
