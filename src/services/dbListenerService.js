@@ -229,6 +229,15 @@ const initializeListeners = async () => {
                 if (data.status !== 'success') return;
                 if (data.studentEmailSent && data.adminEmailSent) return;
 
+                // Skip payment confirmation emails for admin bulk / complimentary grants
+                const isAdminBulkGrant =
+                    data.enrollmentType === 'admin_bulk_grant' ||
+                    data.enrollmentType === 'bulk_owner_upload' ||
+                    data.signature === 'bulk_admin_grant' ||
+                    Boolean(data.grantedBy) ||
+                    doc.id.startsWith('bulk_');
+                if (isAdminBulkGrant) return;
+
                 // Check timestamp safeguard
                 const createdAt = data.createdAt?.toDate ? data.createdAt.toDate() : new Date(data.createdAt || 0);
                 if (createdAt < new Date(serviceStartupTime.getTime() - gracePeriodMs)) {
